@@ -1,21 +1,26 @@
-# Python cache and compiled files
+# Python
 __pycache__/
 *.py[cod]
+*.log
+*.pot
+*.pyc
+*.pyo
+*.pyd
+*.sqlite3
+*.db
 
-# Virtual environment
+# Django
+db.sqlite3
+/staticfiles/
+/media/
+
+# Virtual environments
 venv/
+env/
 
-# Environment variables
-.env
-
-# VS Code settings
+# VS Code
 .vscode/
 
-# macOS system files
+# OS files
 .DS_Store
-
-# Log files
-*.log
-
-# Database files
-*.sqlite3
+Thumbs.db
