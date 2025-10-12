@@ -11,6 +11,12 @@ class User(AbstractUser):
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='Employee')
     department = models.CharField(max_length=100, blank=True)
     credit_limit = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)
+    is_active = models.BooleanField(default=True)  # ✅ Added for soft delete
+
+    def soft_delete(self):
+        """Mark user as inactive instead of deleting."""
+        self.is_active = False
+        self.save()
 
     def __str__(self):
         return self.username
@@ -19,6 +25,11 @@ class User(AbstractUser):
 # -------------------- CATEGORY MODEL --------------------
 class Category(models.Model):
     name = models.CharField(max_length=100, unique=True)
+    is_active = models.BooleanField(default=True)  # ✅ Added
+
+    def soft_delete(self):
+        self.is_active = False
+        self.save()
 
     def __str__(self):
         return self.name
@@ -40,6 +51,11 @@ class Product(models.Model):
     image_url = models.URLField(blank=True)
     purchase_option = models.CharField(max_length=20, choices=PURCHASE_CHOICES, default='Direct')
     created_at = models.DateTimeField(auto_now_add=True)
+    is_active = models.BooleanField(default=True)  # ✅ Added
+
+    def soft_delete(self):
+        self.is_active = False
+        self.save()
 
     def __str__(self):
         return self.name
@@ -60,6 +76,11 @@ class Order(models.Model):
     total_amount = models.DecimalField(max_digits=10, decimal_places=2)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Pending')
     created_at = models.DateTimeField(auto_now_add=True)
+    is_active = models.BooleanField(default=True)  # ✅ Added
+
+    def soft_delete(self):
+        self.is_active = False
+        self.save()
 
     def __str__(self):
         return f"Order #{self.id} by {self.user.username}"

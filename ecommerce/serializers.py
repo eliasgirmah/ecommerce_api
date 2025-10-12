@@ -33,16 +33,35 @@ class ProductSerializer(serializers.ModelSerializer):
 
 
 # -------------------- ORDER SERIALIZER --------------------
+from rest_framework import serializers
+from .models import Order, Product
+
 class OrderSerializer(serializers.ModelSerializer):
     product_name = serializers.CharField(source='product.name', read_only=True)
     user_name = serializers.CharField(source='user.username', read_only=True)
+    payment_method = serializers.CharField(write_only=True)  # to handle savings+credit
+    savings_amount = serializers.DecimalField(max_digits=10, decimal_places=2, write_only=True, required=False)
 
     class Meta:
         model = Order
         fields = [
             'id', 'user', 'user_name', 'product', 'product_name',
-            'quantity', 'total_amount', 'status', 'created_at'
+            'quantity', 'total_amount', 'status', 'created_at',
+            'payment_method', 'savings_amount'
         ]
+
+    def validate(self, data):
+        product = data['product']
+        payment_method = data.get('payment_method', 'Direct')
+        savings_amount = data.get('savings_amount', 0)
+
+        if payment_method == "Savings+Credit":
+            required_saving = 0.25 * product.price
+            if savings_amount < required_saving:
+                raise serializers.ValidationError(
+                    {"error": f"You must save at least 25% ({required_saving}) of the product price before using credit."}
+                )
+        return data
 
 
 # -------------------- PAYMENT SERIALIZER --------------------
