@@ -19,6 +19,12 @@ from .serializers import (
 )
 
 
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework import viewsets
+from .models import ProductSavings
+from .serializers import ProductSavingsSerializer, UserSerializer
 
 
 # -------------------- USER VIEWSET --------------------
@@ -47,14 +53,16 @@ class ProductViewSet(viewsets.ModelViewSet):
     queryset = Product.objects.filter(is_active=True)
     serializer_class = ProductSerializer
     permission_classes = [IsAuthenticated]
-
+    
+    def get_queryset(self):
+        return ProductSavings.objects.filter(user=self.request.user)
     # Soft-delete instead of hard delete
     def destroy(self, request, *args, **kwargs):
         product = self.get_object()
         product.is_active = False
         product.save()
         return Response({"message": "Product deactivated (soft-delete)."})
-
+ 
 
 from rest_framework import viewsets, status
 from rest_framework.permissions import IsAuthenticated
@@ -211,3 +219,9 @@ class FeedbackViewSet(viewsets.ModelViewSet):
             action_type='Create',
             description=f"Submitted feedback: {feedback.subject}"
         )
+# In views.py
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def profile_view(request):
+    serializer = UserSerializer(request.user)
+    return Response(serializer.data)
